@@ -1,0 +1,71 @@
+-- Invisible Hitbox Expander (Toggle with X, size 4)
+-- Shows green (ON) or red (OFF) circle at top-right corner
+-- Made by Mchaezter
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+_G.HeadSize = 4
+_G.Disabled = false -- false = ON, true = OFF
+
+-- UI Indicator
+local gui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+gui.ResetOnSpawn = false
+gui.Name = "HitboxIndicator_Mchaezter"
+
+local indicator = Instance.new("Frame", gui)
+indicator.Size = UDim2.new(0, 25, 0, 25)
+indicator.Position = UDim2.new(1, -35, 0, 10)
+indicator.AnchorPoint = Vector2.new(0, 0)
+indicator.BackgroundColor3 = Color3.fromRGB(0, 255, 0) -- green start
+indicator.BorderSizePixel = 0
+
+local corner = Instance.new("UICorner", indicator)
+corner.CornerRadius = UDim.new(1, 0)
+
+-- Creator label
+local label = Instance.new("TextLabel", gui)
+label.Size = UDim2.new(0, 150, 0, 20)
+label.Position = UDim2.new(1, -160, 0, 40)
+label.BackgroundTransparency = 1
+label.Text = "Made by Mchaezter"
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.TextStrokeTransparency = 0.7
+label.TextScaled = true
+label.Font = Enum.Font.SourceSansBold
+label.TextXAlignment = Enum.TextXAlignment.Right
+
+-- Function to apply hitbox size
+local function applyHitbox()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+			local part = plr.Character:FindFirstChild("HumanoidRootPart")
+			if part then
+				if not _G.Disabled then
+					part.Size = Vector3.new(_G.HeadSize, _G.HeadSize, _G.HeadSize)
+					part.Transparency = 1
+					part.Material = Enum.Material.Plastic
+					part.CanCollide = false
+				else
+					part.Size = Vector3.new(2, 2, 1)
+					part.Transparency = 1
+				end
+			end
+		end
+	end
+end
+
+-- Toggle with X
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode == Enum.KeyCode.X then
+		_G.Disabled = not _G.Disabled
+		indicator.BackgroundColor3 = _G.Disabled and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(0, 255, 0)
+
+	end
+end)
+
+-- Continuous updater
+RunService.RenderStepped:Connect(applyHitbox)
